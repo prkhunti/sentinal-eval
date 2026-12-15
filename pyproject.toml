@@ -11,7 +11,8 @@ dependencies = [
     # Core shared across api + worker
     "pydantic>=2.7",
     "pydantic-settings>=2.3",
-    "sqlalchemy>=2.0",
+    # The default postgresql:// URL uses the bundled psycopg2 driver on SQLAlchemy 2.0.
+    "sqlalchemy>=2.0,<2.1",
     "alembic>=1.13",
     "psycopg2-binary>=2.9",
     "python-dotenv>=1.0",
