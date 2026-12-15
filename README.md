@@ -117,6 +117,27 @@ configuration.
 Suite thresholds aggregate mean score, pass rate, and critical-case pass rate.
 Violations are persisted alongside the final gate decision.
 
+## Quick Start: Offline Demo
+
+Install Docker Compose v2 with `--wait` support and Make. [Download the ZIP](https://github.com/prkhunti/sentinal-eval/archive/refs/heads/main.zip)
+and open `sentinal-eval-main`, or clone the project.
+
+```bash
+git clone https://github.com/prkhunti/sentinal-eval.git
+cd sentinal-eval
+```
+
+Run `make demo` to see deterministic suite scores and a release decision.
+For a full test without a model or API key, run `make smoke`. It builds the
+dashboard, starts PostgreSQL, Redis, the API and worker, then checks a stored
+case, its model and the release decision. Look for `pipeline smoke passed`.
+Open [Runs](http://localhost:3000/runs) to inspect the result. Use `make down`
+to stop the services and retain data.
+
+Compose uses the `sentinel-eval` project name to keep its volumes separate
+from other repositories. Existing installations can set `COMPOSE_PROJECT_NAME`
+to their previous project name to reuse their volumes.
+
 ## Quick Start: Real Local Qwen
 
 ### Prerequisites
@@ -129,10 +150,6 @@ Violations are persisted alongside the final gate decision.
 Python and Node do not need to be installed on the host.
 
 ```bash
-git clone https://github.com/prkhunti/sentinal-eval.git
-cd sentinal-eval
-make env
-make qwen-up
 make qwen-smoke
 ```
 
@@ -156,24 +173,6 @@ Stop the stack while keeping downloaded model and database volumes:
 ```bash
 make qwen-down
 ```
-
-## Fast Start: Deterministic Mock
-
-For the complete pipeline without a model download or API key:
-
-```bash
-make env
-make smoke
-```
-
-For a fast no-service demonstration of suite and release-gate behavior:
-
-```bash
-make demo
-```
-
-The mock path verifies orchestration and persistence; it does not measure model
-quality.
 
 ## Configure Hosted Providers
 

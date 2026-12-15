@@ -33,5 +33,14 @@ jobs:
       - name: Run tests
         run: make test
 
-      - name: Build dashboard
-        run: docker compose -f infra/docker-compose.yaml build dashboard
+      - name: Verify the offline demo
+        run: make demo
+
+      - name: Verify migrations, worker, stored results and dashboard
+        run: |
+          make smoke
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:3000/runs >/dev/null
+
+      - name: Stop the test stack
+        if: always()
+        run: docker compose -f infra/docker-compose.yaml --profile test down --volumes

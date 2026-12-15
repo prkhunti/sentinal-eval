@@ -128,8 +128,10 @@ def main() -> None:
         if results["total"] != 1:
             raise RuntimeError("case result was not persisted")
         metadata = results["items"][0]["response_metadata"] or {}
-        if metadata.get("provider") != args.provider:
-            raise RuntimeError(f"provider provenance was not persisted: {metadata}")
+        if (metadata.get("provider"), metadata.get("model")) != (args.provider, args.model):
+            raise RuntimeError("Persisted provider or model does not match the requested target")
+        if not isinstance(run.get("gate_passed"), bool):
+            raise RuntimeError("The completed run has no persisted release decision")
 
         print(
             "pipeline smoke passed "

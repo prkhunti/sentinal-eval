@@ -5,8 +5,8 @@
 	test test-unit test-integration test-eval lint typecheck format check \
 	demo smoke provider-smoke qwen-up qwen-down qwen-smoke clean
 
-COMPOSE     := docker compose -f infra/docker-compose.yaml
-COMPOSE_DEV := docker compose -f infra/docker-compose.yaml \
+COMPOSE     := docker compose --env-file $(if $(wildcard .env),.env,.env.example) -f infra/docker-compose.yaml
+COMPOSE_DEV := $(COMPOSE) \
                               -f infra/docker-compose.dev.yaml
 API = api
 WORKER = worker
@@ -40,7 +40,7 @@ up: env ## Start the production-style local stack
 	$(COMPOSE) up -d
 
 up-build: env ## Rebuild images then start the production-style stack
-	$(COMPOSE) up -d --build
+	$(COMPOSE) up -d --build --wait
 
 down: ## Stop the production-style local stack
 	$(COMPOSE) down
@@ -101,7 +101,7 @@ migrate: ## Run Alembic migrations through the migration job
 	$(COMPOSE) run --rm migrate
 
 migrate-new: ## Create a new Alembic migration (MSG=<message>)
-	$(COMPOSE) run --rm migrate alembic revision --autogenerate -m "$(MSG)"
+	$(COMPOSE_DEV) run --rm migrate alembic revision --autogenerate -m "$(MSG)"
 
 db-shell: ## Open a psql shell in the running database container
 	$(COMPOSE) exec db psql -U $${POSTGRES_USER:-sentinel} $${POSTGRES_DB:-sentinel_eval}
@@ -110,10 +110,10 @@ db-shell: ## Open a psql shell in the running database container
 # ── Demo ──────────────────────────────────────────────────────────────────────
 
 demo: env ## Run the offline demo without services
-	$(COMPOSE) --profile test run --rm --no-deps test python scripts/demo.py
+	$(COMPOSE) --profile test run --build --rm --no-deps test python scripts/demo.py
 
 smoke: up-build ## Test API, queue, worker, model adapter, judges, and persistence offline
-	$(COMPOSE) --profile test run --rm --no-deps test python scripts/e2e_smoke.py
+	$(COMPOSE) --profile test run --build --rm --no-deps test python scripts/e2e_smoke.py
 
 provider-smoke: env ## Call one hosted provider (PROVIDER=... MODEL=...)
 	$(COMPOSE) --profile test build test
@@ -123,15 +123,15 @@ provider-smoke: env ## Call one hosted provider (PROVIDER=... MODEL=...)
 		--provider "$(PROVIDER)" --model "$(MODEL)"
 
 qwen-up: env ## Start the full stack and pull the free local Qwen model
-	$(COMPOSE) --profile local-llm up -d --build ollama
+	$(COMPOSE) --profile local-llm up -d --build --wait ollama
 	$(COMPOSE) --profile local-llm run --rm --no-deps ollama-pull
-	$(COMPOSE) --profile local-llm up -d --build api worker dashboard
+	$(COMPOSE) --profile local-llm up -d --build --wait api worker dashboard
 
 qwen-down: ## Stop the Qwen stack while preserving model and database volumes
 	$(COMPOSE) --profile local-llm down
 
 qwen-smoke: qwen-up ## Test the complete pipeline against local Qwen
-	$(COMPOSE) --profile local-llm --profile test run --rm --no-deps \
+	$(COMPOSE) --profile local-llm --profile test run --build --rm --no-deps \
 		test python scripts/e2e_smoke.py \
 		--provider ollama --model "$${OLLAMA_MODEL:-qwen2.5:1.5b-instruct}"
 
@@ -164,15 +164,15 @@ test-eval: env ## Run eval tests only inside Docker
 
 lint: env ## Run Ruff checks inside Docker
 	$(COMPOSE) --profile test build test
-	$(COMPOSE) --profile test run --rm test ruff check .
+	$(COMPOSE) --profile test run --no-deps --rm test ruff check .
 
 typecheck: env ## Run mypy inside Docker
 	$(COMPOSE) --profile test build test
-	$(COMPOSE) --profile test run --rm test mypy .
+	$(COMPOSE) --profile test run --no-deps --rm test mypy .
 
 format: env ## Run Ruff formatting inside Docker
 	$(COMPOSE) --profile test build test
-	$(COMPOSE) --profile test run --rm test ruff format .
+	$(COMPOSE) --profile test run --no-deps --rm test ruff format .
 
 check: lint typecheck test ## Run lint, typecheck, and tests
 

@@ -1,3 +1,5 @@
+name: sentinel-eval
+
 services:
 
   # ── Schema migrations ────────────────────────────────────────────────────────
@@ -23,9 +25,8 @@ services:
       context: ..
       dockerfile: apps/api/Dockerfile
       target: prod
-    container_name: sentinel_api
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     env_file: ../.env
     environment:
       PYTHONPATH: /app
@@ -55,7 +56,6 @@ services:
       context: ..
       dockerfile: apps/worker/Dockerfile
       target: prod
-    container_name: sentinel_worker
     env_file: ../.env
     environment:
       PYTHONPATH: /app
@@ -77,10 +77,8 @@ services:
     build:
       context: ..
       dockerfile: apps/dashboard/Dockerfile
-    container_name: sentinel_dashboard
     ports:
-      - "3000:3000"
-    env_file: ../.env
+      - "127.0.0.1:3000:3000"
     environment:
       # Browser-side: must be reachable from the user's machine, not the Docker network
       NEXT_PUBLIC_API_URL: http://localhost:8000
@@ -116,13 +114,12 @@ services:
   # ── PostgreSQL ────────────────────────────────────────────────────────────────
   db:
     image: postgres:16-alpine
-    container_name: sentinel_db
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-sentinel}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sentinel}
       POSTGRES_DB: ${POSTGRES_DB:-sentinel_eval}
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - pg_data:/var/lib/postgresql/data
     healthcheck:
@@ -137,9 +134,8 @@ services:
   # ── Redis ─────────────────────────────────────────────────────────────────────
   redis:
     image: redis:7-alpine
-    container_name: sentinel_redis
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s

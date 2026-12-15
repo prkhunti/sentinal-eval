@@ -1,18 +1,18 @@
-FROM node:20-alpine AS deps
+FROM node:22-alpine AS deps
 WORKDIR /app
 ENV SENTINEL_IN_DOCKER=1
-COPY apps/dashboard/package.json ./
+COPY apps/dashboard/package*.json ./
 COPY apps/dashboard/scripts ./scripts
-RUN npm install
+RUN npm ci
 
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 WORKDIR /app
 ENV SENTINEL_IN_DOCKER=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY apps/dashboard/ ./
 RUN npm run build
 
-FROM node:20-alpine AS runner
+FROM node:22-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production \
