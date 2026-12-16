@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: make env
-      - name: Evaluate a synthetic case through the API, queue, worker and release gate
+      - name: Compare baseline and support versions and enforce the support release gate
         run: make qwen-smoke
       - name: Confirm Qwen was loaded by the local Ollama server
         run: |
