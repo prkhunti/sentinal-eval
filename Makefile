@@ -132,8 +132,7 @@ qwen-down: ## Stop the Qwen stack while preserving model and database volumes
 
 qwen-smoke: qwen-up ## Test the complete pipeline against local Qwen
 	$(COMPOSE) --profile local-llm --profile test run --build --rm --no-deps \
-		test python scripts/e2e_smoke.py \
-		--provider ollama --model "$${OLLAMA_MODEL:-qwen2.5:1.5b-instruct}"
+		test sh -c 'python scripts/e2e_smoke.py --provider ollama --model "$$OLLAMA_MODEL"'
 
 
 # ── Quality ───────────────────────────────────────────────────────────────────

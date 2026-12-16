@@ -101,6 +101,7 @@ services:
     environment:
       PYTHONPATH: /app
       SENTINEL_API_URL: http://api:8000
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:1.5b-instruct}
     depends_on:
       db:
         condition: service_healthy
@@ -147,11 +148,12 @@ services:
 
   # -- Free local model --------------------------------------------------------
   ollama:
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.32.3
     profiles:
       - local-llm
     environment:
       OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_NO_CLOUD: "1"
     volumes:
       - ollama_data:/root/.ollama
     networks:
@@ -164,7 +166,7 @@ services:
     restart: unless-stopped
 
   ollama-pull:
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.32.3
     profiles:
       - local-llm
     environment:
